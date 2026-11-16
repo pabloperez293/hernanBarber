@@ -12,7 +12,6 @@ export const primaryButtonClass =
 export const ghostButtonClass =
   "rounded-xl border border-white/10 bg-white/[0.03] px-4 py-3 text-sm font-semibold text-white/70 transition-all hover:border-[#DDC88A]/40 hover:text-[#DDC88A] disabled:opacity-30";
 
-export const BARBER_NAMES = ["Javier", "Fabricio"];
 
 export const OPEN_TIME = "10:00";
 export const CLOSE_TIME = "20:00";

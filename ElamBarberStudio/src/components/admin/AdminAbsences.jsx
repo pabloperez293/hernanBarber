@@ -9,8 +9,8 @@ import {
 } from "../../utils/adminApi";
 import { formatDateLocal } from "../../utils/bookingUtils";
 
+import { getAdminBarbers } from "../../utils/adminApi";
 import {
-  BARBER_NAMES,
   CLOSE_TIME,
   OPEN_TIME,
   TIME_OPTIONS,
@@ -22,8 +22,8 @@ import {
   whatsappLink,
 } from "./adminShared";
 
-const buildInitialForm = () => ({
-  barberName: BARBER_NAMES[0],
+const buildInitialForm = (barberName = "") => ({
+  barberName,
   dateFrom: formatDateLocal(new Date()),
   dateTo: "",
   allDay: false,
@@ -43,7 +43,7 @@ export default function AdminAbsences() {
   const [success, setSuccess] = useState("");
 
   const submitLock = useRef(false);
-
+  const [barbers, setBarbers] = useState([]);
   const today = formatDateLocal(new Date());
 
   const loadAbsences = useCallback(async () => {
@@ -61,7 +61,30 @@ export default function AdminAbsences() {
   useEffect(() => {
     loadAbsences();
   }, [loadAbsences]);
+  useEffect(() => {
+    const loadBarbers = async () => {
+      try {
+        const result = await getAdminBarbers();
 
+        const activeBarbers = (result.barbers || []).filter(
+          (barber) => barber.active !== false,
+        );
+
+        setBarbers(activeBarbers);
+
+        if (activeBarbers.length > 0) {
+          setForm((current) => ({
+            ...current,
+            barberName: current.barberName || activeBarbers[0].name,
+          }));
+        }
+      } catch (err) {
+        setError(err.message);
+      }
+    };
+
+    loadBarbers();
+  }, []);
   const updateForm = (changes) => {
     setForm((current) => ({ ...current, ...changes }));
     setConflicts(null);
@@ -122,7 +145,7 @@ export default function AdminAbsences() {
       setSuccess(
         result.conflicts?.length
           ? `${result.message} Recordá avisar a los clientes que ya tenían turno.`
-          : result.message
+          : result.message,
       );
 
       await loadAbsences();
@@ -139,8 +162,8 @@ export default function AdminAbsences() {
 
     const confirmed = window.confirm(
       `¿Eliminar la ausencia de ${absence.barberName} del ${formatDateLabel(
-        absence.date
-      )}? El horario volverá a estar disponible.`
+        absence.date,
+      )}? El horario volverá a estar disponible.`,
     );
 
     if (!confirmed) return;
@@ -163,8 +186,8 @@ export default function AdminAbsences() {
       <h2 className="text-2xl font-semibold">Ausencias</h2>
 
       <p className="mt-2 text-sm text-white/40">
-        Los horarios que cargues acá se bloquean automáticamente en la
-        reserva online.
+        Los horarios que cargues acá se bloquean automáticamente en la reserva
+        online.
       </p>
 
       {/* FORMULARIO */}
@@ -173,18 +196,18 @@ export default function AdminAbsences() {
           <label className={labelClass}>Barbero</label>
 
           <div className="grid grid-cols-2 gap-3">
-            {BARBER_NAMES.map((name) => (
+            {barbers.map((barber) => (
               <button
-                key={name}
+                key={barber.id}
                 type="button"
-                onClick={() => updateForm({ barberName: name })}
+                onClick={() => updateForm({ barberName: barber.name })}
                 className={`rounded-xl border p-4 text-sm font-semibold transition-all ${
-                  form.barberName === name
+                  form.barberName === barber.name
                     ? "border-[#DDC88A] bg-[#DDC88A]/10 text-[#DDC88A]"
                     : "border-white/10 bg-white/[0.03] text-white/70 hover:border-white/30"
                 }`}
               >
-                {name}
+                {barber.name}
               </button>
             ))}
           </div>
@@ -267,7 +290,8 @@ export default function AdminAbsences() {
 
         <div className="sm:col-span-2">
           <label className={labelClass}>
-            Motivo <span className="text-white/30">(opcional, solo lo ves vos)</span>
+            Motivo{" "}
+            <span className="text-white/30">(opcional, solo lo ves vos)</span>
           </label>
 
           <input
@@ -303,8 +327,8 @@ export default function AdminAbsences() {
           </p>
 
           <p className="mt-2 text-xs text-white/50">
-            Si bloqueás igual, esos turnos no se cancelan solos. Avisales a
-            los clientes para reprogramar.
+            Si bloqueás igual, esos turnos no se cancelan solos. Avisales a los
+            clientes para reprogramar.
           </p>
 
           <ul className="mt-4 space-y-2">
@@ -325,8 +349,8 @@ export default function AdminAbsences() {
                   href={whatsappLink(
                     item.clientPhone,
                     `Hola ${item.clientName}! Te escribimos de Elam Barber Studio: tenemos que reprogramar tu turno del ${formatDateLabel(
-                      item.date
-                    )} a las ${item.startTime}. ¿Qué otro horario te queda bien?`
+                      item.date,
+                    )} a las ${item.startTime}. ¿Qué otro horario te queda bien?`,
                   )}
                   target="_blank"
                   rel="noopener noreferrer"

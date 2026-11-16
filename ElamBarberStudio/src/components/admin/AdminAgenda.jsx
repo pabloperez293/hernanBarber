@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 
 import { FaChevronLeft, FaChevronRight, FaWhatsapp } from "react-icons/fa";
+import { getAdminBarbers } from "../../utils/adminApi";
 
 import {
   cancelAppointment,
@@ -8,16 +9,17 @@ import {
   updateClient,
   markReminder,
 } from "../../utils/adminApi";
+
 import { formatDateLocal } from "../../utils/bookingUtils";
 
 import {
-  BARBER_NAMES,
   addDays,
   formatDateLabel,
   ghostButtonClass,
   inputClass,
   whatsappLink,
 } from "./adminShared";
+
 
 export default function AdminAgenda({ remindersOnly = false }) {
   const [date, setDate] = useState(() => formatDateLocal(new Date()));
@@ -27,6 +29,24 @@ export default function AdminAgenda({ remindersOnly = false }) {
   const [cancellingId, setCancellingId] = useState("");
   const [savingId, setSavingId] = useState("");
   const [typeFilter, setTypeFilter] = useState("todos");
+  
+const [barbers, setBarbers] = useState([]);
+
+  useEffect(() => {
+    const loadBarbers = async () => {
+      try {
+        const result = await getAdminBarbers();
+
+        setBarbers(
+          (result.barbers || []).filter((barber) => barber.active !== false),
+        );
+      } catch (err) {
+        setError(err.message);
+      }
+    };
+
+    loadBarbers();
+  }, []);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -159,13 +179,13 @@ export default function AdminAgenda({ remindersOnly = false }) {
             loading ? "opacity-50 transition-opacity" : ""
           }`}
         >
-          {BARBER_NAMES.map((barber) => {
+          {barbers.map((barber) => {
             const barberAppointments = appointments.filter(
-              (item) => item.barberName === barber,
+              (item) => item.barberName === barber.name,
             );
 
             const barberAbsences = absences.filter(
-              (item) => item.barberName === barber,
+              (item) => item.barberName === barber.name,
             );
 
             const rows = [
@@ -181,12 +201,11 @@ export default function AdminAgenda({ remindersOnly = false }) {
 
             return (
               <div
-                key={barber}
+                key={barber.id}
                 className="rounded-2xl border border-white/10 bg-white/[0.03] p-5"
               >
                 <div className="flex items-center justify-between">
-                  <h3 className="text-lg font-semibold">{barber}</h3>
-
+                  <h3 className="text-lg font-semibold">{barber.name}</h3>
                   <span className="text-xs uppercase tracking-[0.2em] text-white/30">
                     {barberAppointments.length}{" "}
                     {barberAppointments.length === 1 ? "turno" : "turnos"}

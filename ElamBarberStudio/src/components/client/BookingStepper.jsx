@@ -183,12 +183,15 @@ export default function BookingStepper() {
           serviceDuration: selectedService.durationMinutes,
         });
         if (!cancelled && current === requestNumber) {
-          if (
-            !data ||
-            typeof data !== "object" ||
-            !Array.isArray(data.Javier) ||
-            !Array.isArray(data.Fabricio)
-          ) {
+          if (!data || typeof data !== "object") {
+            throw new Error("Respuesta de disponibilidad incompleta");
+          }
+
+          const activeBarberNames = barbers
+            .filter((barber) => barber.name !== "Cualquiera disponible")
+            .map((barber) => barber.name);
+
+          if (activeBarberNames.some((name) => !Array.isArray(data[name]))) {
             throw new Error("Respuesta de disponibilidad incompleta");
           }
           setAvailability(data);

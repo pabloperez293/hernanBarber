@@ -4,7 +4,15 @@ export const BARBERS_MOCK = [
   { id: 0, name: "Cualquiera disponible" },
   { id: 1, name: "Javier" },
   { id: 2, name: "Fabricio" },
+  { id: 3, name: "Gonzalo" },
 ];
+
+// Nombres de los barberos reales (sin "Cualquiera disponible").
+// Lo usan el panel admin y la validación de la agenda.
+// Para sumar un barbero alcanza con agregarlo arriba en BARBERS_MOCK.
+export const BARBER_NAMES = BARBERS_MOCK.filter(
+  (barber) => barber.name !== "Cualquiera disponible",
+).map((barber) => barber.name);
 
 export const SERVICES_MOCK = [
   // --- CABELLO Y COMBOS ---
