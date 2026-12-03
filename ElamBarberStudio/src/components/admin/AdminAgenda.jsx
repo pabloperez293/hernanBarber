@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useState } from "react";
 
-import { FaChevronLeft, FaChevronRight, FaWhatsapp } from "react-icons/fa";
+import {
+  FaChevronLeft,
+  FaChevronRight,
+  FaSyncAlt,
+  FaTrashAlt,
+  FaWhatsapp,
+} from "react-icons/fa";
 import { getAdminBarbers } from "../../utils/adminApi";
 
 import {
@@ -20,7 +26,6 @@ import {
   whatsappLink,
 } from "./adminShared";
 
-
 export default function AdminAgenda({ remindersOnly = false }) {
   const [date, setDate] = useState(() => formatDateLocal(new Date()));
   const [data, setData] = useState(null);
@@ -29,8 +34,8 @@ export default function AdminAgenda({ remindersOnly = false }) {
   const [cancellingId, setCancellingId] = useState("");
   const [savingId, setSavingId] = useState("");
   const [typeFilter, setTypeFilter] = useState("todos");
-  
-const [barbers, setBarbers] = useState([]);
+
+  const [barbers, setBarbers] = useState([]);
 
   useEffect(() => {
     const loadBarbers = async () => {
@@ -71,7 +76,7 @@ const [barbers, setBarbers] = useState([]);
     if (cancellingId) return;
 
     const confirmed = window.confirm(
-      `¿Cancelar el turno de ${appointment.clientName} a las ${appointment.startTime}? El horario quedará libre.`,
+      `¿Cancelar el turno de ${appointment.clientName} a las ${appointment.startTime}? El horario quedará libre para que otro cliente pueda reservarlo.`,
     );
 
     if (!confirmed) return;
@@ -158,6 +163,17 @@ const [barbers, setBarbers] = useState([]);
           className={ghostButtonClass}
         >
           <FaChevronRight />
+        </button>
+
+        <button
+          type="button"
+          title="Actualizar agenda"
+          aria-label="Actualizar agenda"
+          onClick={load}
+          disabled={loading}
+          className={ghostButtonClass}
+        >
+          <FaSyncAlt className={loading ? "animate-spin" : ""} />
         </button>
 
         <span className="hidden text-sm capitalize text-white/40 sm:block">
@@ -264,6 +280,20 @@ const [barbers, setBarbers] = useState([]);
                               >
                                 <FaWhatsapp />
                               </a>
+                              <button
+                                type="button"
+                                title="Cancelar turno y liberar el horario"
+                                aria-label={`Cancelar turno de ${row.clientName}`}
+                                disabled={cancellingId === row.id}
+                                onClick={() => handleCancel(row)}
+                                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/10 text-white/60 transition-all hover:border-red-400/50 hover:text-red-300 disabled:opacity-40"
+                              >
+                                {cancellingId === row.id ? (
+                                  <FaSyncAlt className="animate-spin" />
+                                ) : (
+                                  <FaTrashAlt />
+                                )}
+                              </button>
                             </div>
                           </div>
 
@@ -358,18 +388,6 @@ const [barbers, setBarbers] = useState([]);
                               Marcar enviado
                             </button>
                           </div>
-                          {!remindersOnly && (
-                            <button
-                              type="button"
-                              disabled={cancellingId === row.id}
-                              onClick={() => handleCancel(row)}
-                              className="mt-3 text-xs text-white/40 transition-colors hover:text-red-300 disabled:opacity-40"
-                            >
-                              {cancellingId === row.id
-                                ? "Cancelando..."
-                                : "Cancelar turno"}
-                            </button>
-                          )}
                         </li>
                       ),
                     )}
